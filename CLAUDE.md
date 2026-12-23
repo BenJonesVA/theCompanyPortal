@@ -38,8 +38,13 @@ There is no test suite/framework configured in this repo (no Jest/Vitest, no `te
 
 ```bash
 docker compose up -d postgres        # just Postgres, for host-based `npm run dev` + prisma CLI
-docker compose up -d                 # full stack: postgres -> migrate (runs `prisma migrate deploy`) -> app
+docker compose up -d                 # full stack from the published images: postgres -> migrate (runs `prisma migrate deploy`) -> app
+
+# Same, with the images built from this checkout
+docker compose -f docker-compose.yml -f docker-compose.override.yml -f docker-compose.build.yml up -d --build
 ```
+
+GitHub Actions builds `ghcr.io/benjonesva/thecompanyportal` and `ghcr.io/benjonesva/thecompanyportal-migrate` for amd64. `latest` follows `main`, and each build is also tagged `sha-<short commit>`. Set `PORTAL_TAG` in `.env` to pin a version.
 
 This project's compose files were copied from `psa` and re-namespaced so both can run side by side without port/volume collisions:
 

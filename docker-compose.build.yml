@@ -1,0 +1,14 @@
+# Build from this checkout instead of pulling the published images. For local
+# dev, keep the override file so the ports stay published:
+#   docker compose -f docker-compose.yml -f docker-compose.override.yml -f docker-compose.build.yml up -d --build
+services:
+  migrate:
+    image: thecompanyportal-migrate:local
+    build:
+      context: .
+      target: builder
+  app:
+    image: thecompanyportal:local
+    build:
+      context: .
+      target: runner

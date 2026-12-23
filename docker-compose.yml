@@ -21,7 +21,7 @@ services:
       timeout: 5s
       retries: 10
 
-  # Runs once, applies any pending migrations, then exits. Reuses the
+  # Runs once, applies any pending migrations, then exits. Its image is the
   # `builder` stage (which still has the full Prisma CLI + migrations
   # folder) so the `app` image itself can stay lean and not carry Prisma's
   # CLI/migration-engine binaries. `app` waits for this to succeed before
@@ -29,9 +29,7 @@ services:
   # -replica deployment would want migrations run as a separate release
   # step instead, to avoid every replica racing to migrate at once.
   migrate:
-    build:
-      context: .
-      target: builder
+    image: ghcr.io/benjonesva/thecompanyportal-migrate:${PORTAL_TAG:-latest}
     env_file: .env
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-tb}:${POSTGRES_PASSWORD:-tb}@postgres:5432/${POSTGRES_DB:-tb}?schema=public
@@ -42,9 +40,7 @@ services:
         condition: service_healthy
 
   app:
-    build:
-      context: .
-      target: runner
+    image: ghcr.io/benjonesva/thecompanyportal:${PORTAL_TAG:-latest}
     restart: unless-stopped
     env_file: .env
     environment:

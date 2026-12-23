@@ -1,6 +1,7 @@
 #!/bin/sh
 # Runs the exact same files the real VM deployment uses
-# (docker-compose.yml + docker-compose.prod.yml), but under a separate
+# (docker-compose.yml + docker-compose.prod.yml), with the images built from
+# this checkout (docker-compose.build.yml), but under a separate
 # Compose project name and its own volumes/network — so it never touches
 # the everyday dev stack (`docker compose up -d`, project "psa") and can run
 # fully in parallel with it. NPM's ports (80/443/81) don't collide with
@@ -23,7 +24,7 @@ PROJECT="psa-prod-test"
 
 case "$ACTION" in
 	up)
-		docker compose -p "$PROJECT" -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+		docker compose -p "$PROJECT" -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.build.yml up -d --build
 		echo
 		echo "NPM admin UI:  http://localhost:81  (first login: admin@example.com / changeme)"
 		echo "App (via NPM): http://localhost      (after you add a proxy host for 'localhost' -> app:3131)"
